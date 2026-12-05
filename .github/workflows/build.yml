@@ -17,10 +17,10 @@ jobs:
 
       - name: Unzip project
         run: |
-          Z="AbdLock_fixed.zip"
+          Z=$(ls -t *.zip 2>/dev/null | head -1)
 
-          if [ ! -f "$Z" ]; then
-            echo "ERROR: AbdLock_fixed.zip not found!"
+          if [ -z "$Z" ]; then
+            echo "ERROR: koi .zip file repo mein nahi mili!"
             exit 1
           fi
 
