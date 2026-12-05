@@ -16,7 +16,9 @@ jobs:
 
       - name: Unzip project
         run: |
-          unzip -q AbdLock.zip -d project
+          if [ -f "AbdLock (1).zip" ]; then Z="AbdLock (1).zip"; else Z="AbdLock.zip"; fi
+          echo "Using: $Z"
+          unzip -q "$Z" -d project
           D=$(dirname "$(find project -name settings.gradle | head -1)")
           echo "PROJ=$D" >> "$GITHUB_ENV"
           echo "Project folder: $D"
@@ -49,4 +51,3 @@ jobs:
         run: |
           cp "${{ env.PROJ }}/app/build/outputs/apk/debug/app-debug.apk" AbdSecurity.apk
           gh release create "build-${{ github.run_number }}" AbdSecurity.apk --title "Abd Security build ${{ github.run_number }}" --notes "Abd Studio - App Lock APK"
-          
