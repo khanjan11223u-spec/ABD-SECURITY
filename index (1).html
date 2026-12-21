@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abd Security – App Lock</title>
+<style>
+:root{--b:#1e90ff;--b2:#00d4ff;--bg:#000;--t:#eaf4ff;--d:#7f9cc4;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:var(--t);font-family:system-ui,Segoe UI,Roboto,sans-serif}
+body{overflow:hidden}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.grid{position:fixed;inset:0;background:radial-gradient(circle at 50% 18%,#06307a 0,#020a1c 40%,#000 75%);z-index:0}
+.grid:after{content:"";position:absolute;inset:0;background-image:linear-gradient(#0a3a8033 1px,transparent 1px),linear-gradient(90deg,#0a3a8033 1px,transparent 1px);background-size:34px 34px;animation:gm 6s linear infinite}
+#app{position:relative;z-index:1;max-width:520px;margin:auto;padding:10px 14px 14px;height:100%;display:flex;flex-direction:column;gap:8px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.prem{color:#ffc42e;font-weight:700;display:flex;align-items:center;gap:6px;animation:fl 3s ease-in-out infinite;text-shadow:0 0 10px #ffb300}
+.prem span{font-size:26px}
+.info{width:40px;height:40px;border-radius:50%;border:2px solid var(--b);background:#001;color:var(--t);font-size:20px;font-weight:700;box-shadow:0 0 14px var(--b);animation:pu 2s infinite}
+.ring{width:100%;flex:1 1 0;min-height:80px;margin:0 auto;position:relative;filter:drop-shadow(0 0 16px var(--b));transition:transform .15s,filter .5s;touch-action:manipulation}.ring.off{filter:drop-shadow(0 0 16px #ff3d6e) hue-rotate(150deg)}.ring.zap{animation:zap .6s}.r5{transform-origin:100px 100px;animation:sp 3s linear infinite}
+.ring svg{position:absolute;inset:0;width:100%;height:100%}
+.r1{animation:sp 14s linear infinite}.r2{animation:sp 9s linear infinite reverse}.r3{animation:sp 5s linear infinite}
+.r1,.r2,.r3{transform-origin:100px 100px}
+.lk{animation:pu 2.4s ease-in-out infinite}
+.gl{filter:drop-shadow(0 0 7px var(--b))}
+.hx,.hx .in{clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px)}
+.hx{padding:2px;background:linear-gradient(90deg,#0a4fd0,var(--b2),#0a4fd0,var(--b2));background-size:300% 100%;animation:sh 3s linear infinite;display:block;width:100%;border:0}
+.hx .in{display:flex;align-items:center;gap:12px;background:linear-gradient(#071a3c,#000 80%);padding:14px 12px;height:100%;color:var(--t);text-align:left}
+.title{margin:2px 0 10px;text-align:center}
+.title .in{flex-direction:column;gap:0;padding:14px 8px 10px}
+.title h1{margin:0;font-size:38px;font-style:italic;font-weight:800;letter-spacing:-1px}
+.title h1 s{text-decoration:none;background:linear-gradient(#fff,#9ab);-webkit-background-clip:text;color:transparent}
+.title h1 u{text-decoration:none;background:linear-gradient(90deg,#0a6cff,var(--b2),#0a6cff);background-size:200%;-webkit-background-clip:text;color:transparent;animation:sh 2.5s linear infinite;filter:drop-shadow(0 0 8px var(--b))}
+.al{letter-spacing:9px;font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;width:100%;justify-content:center}
+.al:before,.al:after{content:"";height:2px;flex:1;background:linear-gradient(90deg,transparent,var(--b2));animation:fl 2s infinite}
+.al:after{transform:scaleX(-1)}
+.tag{font-size:15px;margin-top:6px}.tag b{color:var(--b2);margin:0 10px;animation:bl 1.2s infinite}
+.act{margin-bottom:14px}
+.act .in{padding:18px 16px}
+.act h2{margin:0;font-size:22px;font-weight:500}.act h2 em{font-style:normal;color:var(--b2);font-weight:700;text-shadow:0 0 10px var(--b)}
+.act p{margin:2px 0 0;color:#cfe2ff}
+.act .txt{flex:1}
+.sh{width:52px;height:60px;animation:fl 2.6s ease-in-out infinite;filter:drop-shadow(0 0 8px var(--b))}
+.tg{width:76px;height:42px;border-radius:30px;background:linear-gradient(90deg,#0a5cff,var(--b2));position:relative;box-shadow:0 0 18px var(--b);border:0;flex:none;transition:.3s}
+.tg:after{content:"";position:absolute;top:4px;right:4px;width:34px;height:34px;border-radius:50%;background:#fff;transition:.3s}
+.tg.off{background:#122;box-shadow:none;border:1px solid #234}.tg.off:after{right:38px;background:#678}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g2 .in{padding:0 8px;min-height:74px;font-size:16px;font-weight:600;position:relative}
+.g2 .in small{display:block;font-weight:400;font-size:12.5px;color:#a9c4ee}
+.g2 .in>i{margin-left:auto;font-style:normal;color:var(--d);font-size:22px;animation:ch 1.2s infinite}
+.g2 .gl{animation:fl 3s ease-in-out infinite}
+.g2 .gl:nth-child(2n){animation-delay:.5s}.g2 .gl:nth-child(3n){animation-delay:1s}
+.ic{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--b);filter:drop-shadow(0 0 6px var(--b))}
+.gridi{display:grid;grid-template-columns:repeat(3,10px);gap:4px}.gridi i{width:10px;height:10px;background:var(--b);border-radius:2px;animation:pu 1.6s infinite}
+.gridi i:nth-child(2n){animation-delay:.4s}.gridi i:nth-child(3n){animation-delay:.9s}
+.gear{width:40px;height:40px;border-radius:50%;border:7px dashed var(--b);position:relative;animation:sp 5s linear infinite}
+.gear:before{content:"";position:absolute;inset:5px;border:5px solid var(--b);border-radius:50%}
+.em{font-size:34px;filter:grayscale(1) sepia(1) hue-rotate(180deg) saturate(6) brightness(1.1)}
+.bell{animation:ring 1.6s infinite;transform-origin:50% 10%}
+.bars{display:flex;gap:4px;align-items:flex-end;height:34px}.bars i{width:9px;background:var(--b);border-radius:2px;animation:bar 1.4s ease-in-out infinite}
+.bars i:nth-child(2){animation-delay:.3s}.bars i:nth-child(3){animation-delay:.6s}
+.ftr{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:2px solid var(--b);padding-top:6px;box-shadow:0 -6px 18px #1e90ff44}
+.ftr div{display:flex;align-items:center;gap:8px;font-size:14px;flex:1}.ftr div:last-child{justify-content:flex-end;text-align:left}
+.ftr svg{width:30px;height:34px;filter:drop-shadow(0 0 5px var(--b));animation:fl 2.4s infinite}
+.fpb{width:96px;height:96px;margin-top:-30px;border-radius:50%;border:0;background:radial-gradient(#06214d,#000);position:relative;flex:none;color:var(--b2);box-shadow:0 0 26px var(--b)}
+.fpb:before{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px dashed var(--b);animation:sp 6s linear infinite}
+.fpb svg{width:62px;height:62px;animation:pu 1.8s infinite}
+.pan{position:fixed;inset:0;z-index:10;background:#000e;;display:none;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 14px 30px}
+.pan.show{display:block;animation:in .3s}
+.pan .box{max-width:520px;margin:auto}
+.pan h3{display:flex;align-items:center;gap:10px;font-size:22px;color:var(--b2);text-shadow:0 0 10px var(--b)}
+.back{width:42px;height:42px;border-radius:50%;border:2px solid var(--b);background:#000;color:var(--b2);font-size:20px;box-shadow:0 0 12px var(--b)}
+.row{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:10px;border:1px solid #0d3b80;border-radius:14px;background:linear-gradient(#06142e,#000);box-shadow:0 0 10px #1e90ff33;animation:in .4s both}
+.row .n{flex:1}.row small{display:block;color:var(--d);font-size:12px}
+.row .tg{width:54px;height:30px}.row .tg:after{width:22px;height:22px;top:4px;right:4px}.row .tg.off:after{right:28px}
+.ai{width:42px;height:42px;border-radius:12px;border:1px solid var(--b);display:grid;place-items:center;font-size:22px;background:#041a3d}
+.sw{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.sw b{width:62px;height:62px;border-radius:50%;border:3px solid #fff3;animation:fl 2.5s infinite}
+.sw b.on{border-color:#fff;box-shadow:0 0 20px currentColor}
+.bigbars{display:flex;gap:14px;align-items:flex-end;height:180px;padding:10px;border:1px solid #0d3b80;border-radius:16px}
+.bigbars div{flex:1;background:linear-gradient(var(--b2),#0a4fd0);border-radius:6px 6px 0 0;box-shadow:0 0 14px var(--b);transform-origin:bottom;animation:grow 1.2s both,bar2 3s 1.2s ease-in-out infinite}
+.scan{text-align:center;padding-top:14vh}
+.scan .fpl{width:190px;height:190px;margin:20px auto;position:relative;color:var(--b2);overflow:hidden;border-radius:50%;border:3px solid var(--b);box-shadow:0 0 40px var(--b);display:grid;place-items:center}
+.scan .fpl svg{width:130px;height:130px}
+.scan .fpl:after{content:"";position:absolute;left:0;right:0;height:5px;background:var(--b2);box-shadow:0 0 18px var(--b2);animation:scan 1.2s ease-in-out infinite}
+.pin{display:grid;grid-template-columns:repeat(3,74px);gap:14px;justify-content:center;margin-top:16px}
+.pin button{height:74px;border-radius:50%;border:2px solid var(--b);background:#030c1c;color:var(--t);font-size:26px;box-shadow:0 0 12px #1e90ff55 inset;animation:fl 3s infinite}
+.pin button:active{background:var(--b)}
+.dots{display:flex;gap:14px;justify-content:center;margin:16px 0}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--b)}.dots i.f{background:var(--b2);box-shadow:0 0 12px var(--b2)}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes pu{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.07)}}
+@keyframes sh{to{background-position:300% 0}}
+@keyframes gm{to{background-position:0 34px,34px 0}}
+@keyframes bl{50%{opacity:.2}}
+@keyframes ch{50%{transform:translateX(5px)}}
+@keyframes ring{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(18deg)}20%{transform:rotate(-16deg)}30%{transform:rotate(12deg)}40%{transform:rotate(-8deg)}}
+@keyframes bar{0%,100%{height:30%}50%{height:100%}}
+@keyframes bar2{50%{transform:scaleY(.82)}}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes scan{0%,100%{top:0}50%{top:calc(100% - 5px)}}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+@keyframes zap{40%{transform:scale(1.18)}}
+/* movement only on the top lock */
+.prem,.hx,.sh,.g2 .gl,.g2 .in>i,.gridi i,.gear,.bell,.bars i,.ftr svg,.grid:after{animation:none!important}
+.title .hx{animation:sh 3s linear infinite!important}
+#bg{display:none}
+.bars i:nth-child(1){height:45%}.bars i:nth-child(2){height:75%}.bars i:nth-child(3){height:100%}
+.title,.act{margin:0}.ftr{margin-top:4px}.g2{gap:8px}
+.g2 .in{min-height:clamp(54px,8.5vh,74px);font-size:15px}
+.act .in{padding:12px 14px}.title .in{padding:10px 8px 8px}.title h1{font-size:clamp(28px,5vh,38px)}
+.term{flex:1;margin-right:10px;height:44px;border:1px solid var(--b);border-radius:8px;background:#010a18;padding:5px 10px;font:11px/1.4 ui-monospace,Consolas,monospace;color:var(--b2);overflow:hidden;white-space:nowrap;box-shadow:0 0 12px #1e90ff44 inset;text-shadow:0 0 6px var(--b)}#t1{color:#6fa8ff}#t2.bad{color:#ff5b6e;text-shadow:0 0 6px #f33}
+.info{position:relative}
+.fpb .rg,.info .rg{position:absolute;border-radius:50%;pointer-events:none}
+.fpb .rg.a{inset:-10px;border:2px dotted var(--b2);animation:sp 8s linear infinite reverse}
+.fpb .rg.b{inset:5px;border:3px solid transparent;border-top-color:var(--b2);border-bottom-color:var(--b);animation:sp 2.2s linear infinite}
+.fpb .rg.c{inset:-16px;border:1px dashed var(--b);animation:sp 12s linear infinite}
+.info .rg.a{inset:-7px;border:2px dotted var(--b2);animation:sp 7s linear infinite reverse}
+.info .rg.b{inset:3px;border:2px solid transparent;border-top-color:var(--b2);border-bottom-color:var(--b);animation:sp 2s linear infinite}
+.title .in{position:relative;overflow:hidden}
+.mx{position:absolute;inset:0;width:100%;height:100%;opacity:.4;pointer-events:none}
+.title .in>*:not(.mx):not(.chip):not(.mini){position:relative;z-index:1}
+.chip{position:absolute;top:6px;font:9px ui-monospace,Consolas,monospace;color:var(--b2);opacity:.85;z-index:1;text-shadow:0 0 6px var(--b)}.chip.l{left:22px}.chip.r{right:22px}
+.mini{position:absolute;top:50%;margin-top:-12px;width:24px;height:24px;border-radius:50%;border:2px dashed var(--b2);z-index:1;animation:sp 4s linear infinite}
+.mini:after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--b2);box-shadow:0 0 8px var(--b2)}
+.mini.l{left:12px}.mini.r{right:12px;animation-direction:reverse}
+.title .in:after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--b2),transparent);box-shadow:0 0 12px var(--b2);animation:scy 2.8s linear infinite;z-index:2}
+.title h1{animation:glt 4s infinite}
+@keyframes scy{to{top:100%}}
+/* fit full phone screen */
+html{height:100dvh}body{height:100%}
+#app{padding:8px 12px;gap:clamp(4px,1vh,8px)}
+#app>*:not(.ring){flex:none}
+.ring{min-height:0}
+.top{height:42px}
+.g2{gap:clamp(5px,1vh,8px)}
+.g2 .in{min-height:clamp(46px,7vh,68px);padding:4px 6px;gap:8px;font-size:clamp(12.5px,1.8vh,15px)}
+.g2 .in small{font-size:clamp(10px,1.4vh,12px)}
+.ic{width:36px;height:36px}.ic>*{transform:scale(.85)}
+.title .in{padding:8px 8px 6px}.title h1{font-size:clamp(24px,4.4vh,36px)}
+.al{font-size:clamp(12px,1.8vh,15px)}.tag{font-size:clamp(11px,1.7vh,14px);margin-top:2px}
+.act .in{padding:16px 12px 8px;gap:10px;position:relative;overflow:hidden}
+.act h2{font-size:clamp(15px,2.5vh,20px)}.act p{font-size:clamp(11px,1.6vh,14px)}
+.tg{width:64px;height:36px}.tg:after{width:28px;height:28px;top:4px;right:4px}.tg.off:after{right:32px}
+.fpb{width:clamp(70px,11vh,92px);height:clamp(70px,11vh,92px);margin-top:-22px}.fpb svg{width:60%;height:60%}
+.ftr{padding-top:4px}.ftr div{font-size:clamp(11px,1.6vh,14px)}
+.act .in>*:not(.mx):not(.chip){position:relative;z-index:1}
+.act .mx{opacity:.7}.act .chip{top:3px}
+.act .in:after{content:"";position:absolute;top:0;bottom:0;left:0;width:2px;background:linear-gradient(transparent,var(--b2),transparent);box-shadow:0 0 12px var(--b2);animation:scx 3s linear infinite;z-index:2}
+@keyframes scx{to{left:100%}}
+.shw{position:relative;width:50px;height:50px;flex:none;display:grid;place-items:center}
+.shw .sh{width:32px;height:38px}
+.shw .rg{position:absolute;border-radius:50%;pointer-events:none}
+.shw .rg.a{inset:-3px;border:2px dotted var(--b2);animation:sp 7s linear infinite reverse}
+.shw .rg.b{inset:3px;border:2px solid transparent;border-top-color:var(--b2);border-bottom-color:var(--b);animation:sp 2s linear infinite}
+.ring>svg{inset:6% 0;height:88%}
+.ring:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(var(--b2),var(--b2)) left top/16px 2px,linear-gradient(var(--b2),var(--b2)) left top/2px 16px,linear-gradient(var(--b2),var(--b2)) right top/16px 2px,linear-gradient(var(--b2),var(--b2)) right top/2px 16px,linear-gradient(var(--b2),var(--b2)) left bottom/16px 2px,linear-gradient(var(--b2),var(--b2)) left bottom/2px 16px,linear-gradient(var(--b2),var(--b2)) right bottom/16px 2px,linear-gradient(var(--b2),var(--b2)) right bottom/2px 16px;background-repeat:no-repeat;animation:bl 2s infinite}
+.side{position:absolute;top:50%;transform:translateY(-50%);width:clamp(62px,21vw,96px);font:9px/1.6 ui-monospace,Consolas,monospace;color:var(--b2);text-shadow:0 0 5px var(--b);pointer-events:none;z-index:1;white-space:nowrap}
+.side.l{left:6px}.side.r{right:6px;text-align:right}
+.bar{display:flex;align-items:center;gap:4px}.bar b{font-weight:400;width:22px}.bar span{flex:1;height:5px;background:#0a2347;border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;width:50%;background:linear-gradient(90deg,var(--b),var(--b2));box-shadow:0 0 6px var(--b);transition:width .6s}
+.radar{width:clamp(38px,6vh,56px);aspect-ratio:1;margin:0 0 4px auto;border-radius:50%;border:1px solid var(--b2);background:repeating-radial-gradient(circle,transparent 0 6px,#00d4ff40 7px);position:relative;overflow:hidden;box-shadow:0 0 10px var(--b)}
+.radar:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 72%,var(--b2));animation:sp 2s linear infinite}
+.radar:after{content:"";position:absolute;left:62%;top:30%;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:bl 1.4s infinite}
+@keyframes glt{0%,90%,100%{transform:none;text-shadow:none}92%{transform:translateX(-4px) skewX(-10deg);text-shadow:3px 0 #f0f,-3px 0 #0ff}94%{transform:translateX(4px);text-shadow:-3px 0 #f0f,3px 0 #0ff}96%{transform:none}}
+.gl{transition:transform .15s}.gl:active{transform:scale(.96)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;z-index:30;background:#041a3d;border:1px solid var(--b);color:var(--t);padding:10px 18px;border-radius:30px;box-shadow:0 0 18px var(--b);transition:.3s;pointer-events:none;font-size:14px;white-space:nowrap}#toast.show{opacity:1;transform:translate(-50%,0)}
+.bt{display:flex;gap:10px;margin-bottom:12px}.bt button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--b);background:#041a3d;color:var(--b2);font-weight:700;box-shadow:0 0 10px #1e90ff55}.bt button:active{background:var(--b);color:#fff}
+#gate{position:fixed;inset:0;z-index:50;background:#000 radial-gradient(circle at 50% 20%,#06307a,#000 65%);display:none;align-items:center;justify-content:center;padding:20px}
+#gate.show,html.real #gate:empty{display:flex}
+.gb{text-align:center}.glk{font-size:54px;animation:pu 2.4s infinite;filter:drop-shadow(0 0 14px var(--b))}
+.gb h3{display:block;color:var(--b2);letter-spacing:2px;margin:8px 0;text-shadow:0 0 10px var(--b)}
+.gm{height:22px;color:#ff5b6e;font-size:13px}
+.fpg{margin-top:16px;width:70px;height:70px;border-radius:50%;border:2px solid var(--b2);background:none;font-size:34px;color:var(--b2);animation:pu 1.6s infinite}
+.btn2{width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px solid var(--b);background:#041a3d;color:var(--b2);font-weight:700}
+#gate{align-items:stretch;justify-content:center;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 10px;background:#000;background-image:linear-gradient(#0a3a8033 1px,transparent 1px),linear-gradient(90deg,#0a3a8033 1px,transparent 1px),radial-gradient(circle at 50% 0,#06307a,#000 60%);background-size:30px 30px,30px 30px,100% 100%}
+.gk{width:100%;max-width:520px;height:100%;margin:0 auto;display:flex;flex-direction:column;gap:clamp(5px,1vh,9px);font-family:ui-monospace,Consolas,monospace}
+.gk>*{flex:none}
+.gh{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--b);background:#02112a;padding:9px 12px;color:var(--b2);font-size:12px;letter-spacing:2px;box-shadow:0 0 14px #1e90ff55 inset}
+.led{width:9px;height:9px;border-radius:50%;background:#0f8;box-shadow:0 0 8px #0f8}
+.gt{color:#cfe2ff;font-size:13px}.gt b{color:var(--b2);font-size:17px;text-shadow:0 0 8px var(--b)}
+.gl2{height:clamp(84px,14vh,120px);border:1px solid #0d3b80;background:#010812;padding:6px 10px;font-size:11.5px;line-height:1.55;color:#6fa8ff;overflow:hidden;border-radius:6px;box-shadow:0 0 12px #1e90ff33 inset}
+.gl2 .ok{color:var(--b2)}.gl2 .bad{color:#ff5b6e}
+.gi{display:flex;align-items:center;gap:8px;border:1px solid var(--b);background:#02112a;padding:10px 12px;border-radius:8px;color:var(--b2);font-size:15px;box-shadow:0 0 14px #1e90ff55}
+.gi.bad{border-color:#ff3d6e;box-shadow:0 0 14px #ff3d6e88}
+.gi span{color:#6fa8ff;font-size:12px;flex:none}.gi b{flex:1;overflow:hidden;white-space:nowrap;color:#fff;letter-spacing:2px;min-height:20px}
+.gi button{background:none;border:0;color:var(--b2);font-size:18px;padding:0}
+.cur{animation:cb 1s steps(2) infinite}
+@keyframes cb{50%{opacity:0}}
+.gs{display:flex;justify-content:space-between;font-size:11px;color:var(--d);min-height:16px}.gs .e{color:#ff5b6e}
+.mt{height:6px;background:#0a2347;border-radius:3px;overflow:hidden}.mt i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff3d6e,#ffb300,#00e08a)}
+.kb{display:flex;flex-direction:column;gap:clamp(4px,.8vh,7px);margin-top:auto}
+.kr{display:flex;gap:clamp(3px,.8vw,6px)}
+.kb button{flex:1;height:clamp(38px,5.8vh,48px);border:1px solid #0d4aa0;border-radius:8px;background:linear-gradient(#08234d,#030c1c);color:#e8f3ff;font:600 clamp(14px,2.2vh,18px) ui-monospace,Consolas,monospace;padding:0;min-width:0;box-shadow:0 0 6px #1e90ff44 inset}
+.kb button:active{background:var(--b);color:#fff}
+.kb button.sp{background:#04163a;color:var(--b2)}
+.gf{display:flex;gap:8px}.gf:empty{display:none}.gf button{flex:1;height:44px;border-radius:10px;border:1px solid var(--b);background:#041a3d;color:var(--b2);font:700 13px ui-monospace,monospace;letter-spacing:1px}
+.pan,.pan *{animation:none!important}
+#gate{user-select:none;-webkit-user-select:none;touch-action:manipulation}
+
+/* alarm: only terminal parts turn red, screen & keyboard stay still */
+#gate.alarm .gl2,#gate.alarm .eg,#gate.alarm .gi,#gate.alarm .gh,#gate.alarm .hk{--b:#ff2a44;--b2:#ff7a8a;--d:#e99;border-color:#ff2a44;box-shadow:0 0 12px #ff2a4477 inset}
+#gate .gk,#gate .kb{animation:none!important;transform:none!important}
+
+/* gate mode: dashboard never visible behind lock screen */
+html.gating #app,html.gating .grid,html.gating #bg,html.gating #pan{visibility:hidden!important}
+html.gating,html.gating body{background:#000;overflow:hidden}
+#gate{overflow:hidden;touch-action:none;overscroll-behavior:none}
+
+/* live hacker widgets between status and keyboard */
+.gk>.hk{flex:1 1 0;min-height:0;max-height:104px;margin:auto 0;display:flex;align-items:center;gap:12px;overflow:hidden;padding:6px 10px;border:1px solid var(--b);border-radius:10px;background:#02112b88;color:var(--d)}
+.hk .rd{height:100%;max-height:84px;aspect-ratio:1;flex:none;position:relative;border:1px solid var(--b);border-radius:50%;overflow:hidden}
+.hk .rd:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 290deg,var(--b2) 360deg);opacity:.55;animation:hkspin 2.2s linear infinite}
+.hk .rd:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--b);opacity:.35;box-shadow:0 0 0 0}
+.hk .rd b{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--b2);box-shadow:0 0 6px var(--b2);opacity:0;animation:hkblip 2.2s ease-in-out infinite}
+.hk .rd b:nth-child(1){left:62%;top:26%}.hk .rd b:nth-child(2){left:30%;top:60%;animation-delay:.7s}.hk .rd b:nth-child(3){left:68%;top:68%;animation-delay:1.4s}
+.hk .br{display:flex;align-items:flex-end;gap:3px;height:70%;flex:1;max-height:56px}
+.hk .br i{flex:1;height:100%;background:linear-gradient(0deg,var(--b),var(--b2));border-radius:1px;transform-origin:bottom;transform:scaleY(.2);animation:hkbar 1s ease-in-out infinite alternate}
+.hk .br i:nth-child(2n){animation-duration:.7s;animation-delay:-.3s}.hk .br i:nth-child(3n){animation-duration:1.3s;animation-delay:-.6s}.hk .br i:nth-child(5n){animation-duration:.55s;animation-delay:-.2s}
+.hk .st{flex:none;font-size:10px;line-height:1.5;white-space:pre;overflow:hidden}
+@keyframes hkspin{to{transform:rotate(360deg)}}
+@keyframes hkblip{0%,100%{opacity:0}18%{opacity:1}55%{opacity:0}}
+@keyframes hkbar{to{transform:scaleY(1)}}
+.bt button.on{background:var(--b);color:#001}
+@keyframes ap{from{opacity:.35}to{opacity:1}}
+.gh .hr{width:16px;height:16px;border-radius:50%;border:2px dashed var(--b2);display:inline-block;animation:sp 3s linear infinite;margin-right:8px;vertical-align:middle}
+.gh .led{animation:bl 1s infinite}
+.tk{overflow:hidden;white-space:nowrap;height:14px;font-size:10px;color:#4f8ad8;letter-spacing:1px}
+.tk span{display:inline-block;animation:mq 18s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+.gt{display:flex;justify-content:space-between;align-items:baseline}.gt>span:last-child{font-size:11px;color:var(--d)}
+.gl2{position:relative;height:clamp(64px,10.5vh,96px)}
+.gl2 canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.3;pointer-events:none}
+.lg{position:absolute;inset:6px 10px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.lg div{white-space:nowrap}
+.gl2:after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--b2),transparent);box-shadow:0 0 8px var(--b2);animation:scy 2.4s linear infinite}
+.eg{position:relative;height:clamp(26px,4vh,34px);border:1px solid #0d3b80;border-radius:6px;background:#010812;overflow:hidden}
+.eg canvas{width:100%;height:100%;display:block}
+.warn{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#2a0008;color:#ff6b7d;font-weight:700;letter-spacing:3px;font-size:13px;animation:bl .5s infinite}
+#gate.alarm .warn{display:flex}
+.fz{flex:1;display:flex;align-items:center;gap:10px;height:46px;border:1px solid var(--b);border-radius:10px;background:#041a3d;padding:0 12px;color:var(--b2);font-size:12px;letter-spacing:1px;position:relative;overflow:hidden}
+.fz svg{width:28px;height:28px;flex:none}
+.fz:after{content:"";position:absolute;left:0;right:0;height:2px;background:var(--b2);box-shadow:0 0 8px var(--b2);animation:fs 1.4s ease-in-out infinite}
+.fz.ok{border-color:#0f8;color:#0f8}.fz.ok:after{display:none}
+@keyframes fs{0%,100%{top:0}50%{top:calc(100% - 2px)}}
+.kb button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.kb button.on{background:var(--b);color:#fff}
+</style>
+</head>
+<body>
+<div class="grid"></div><canvas id="bg"></canvas>
+<div id="app">
+ <div class="top"><div class="term"><div id="t1">SECURE_SHELL ▸ AES-256 ▸ ONLINE</div><div id="t2">&gt; </div></div><button class="info" id="inf"><i class="rg a"></i><i class="rg b"></i>i</button></div>
+ <div class="ring">
+  <div class="side l"><div>ENC▸AES-256</div><div class="bar"><b>CPU</b><span><i id="b1"></i></span></div><div class="bar"><b>MEM</b><span><i id="b2"></i></span></div><div class="bar"><b>NET</b><span><i id="b3"></i></span></div><div id="bin">0x000 101010</div></div><div class="side r"><div class="radar"></div><div id="thr">THREAT:LOW</div><div id="tg2">SCAN 00%</div></div><svg viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc3ff"/><stop offset="1" stop-color="#0a5cff"/></linearGradient></defs>
+   <g class="r1"><circle cx="100" cy="100" r="96" fill="none" stroke="#8aa" stroke-width="3.5" stroke-dasharray="40 12 8 12"/></g>
+   <g class="r2"><circle cx="100" cy="100" r="82" fill="none" stroke="#1e90ff" stroke-width="2" stroke-dasharray="70 18"/></g>
+   <g class="r2"><circle cx="100" cy="100" r="89" fill="none" stroke="#7fd" stroke-width="1" stroke-dasharray="1 5" opacity=".7"/></g><g class="r3"><circle cx="100" cy="100" r="70" fill="none" stroke="#00d4ff" stroke-width="1.5" stroke-dasharray="4 10"/></g><g class="r1"><circle cx="100" cy="4" r="3.5" fill="#00d4ff"/><circle cx="196" cy="100" r="2.5" fill="#fff"/></g><g class="r2"><circle cx="100" cy="196" r="3" fill="#00d4ff"/><circle cx="4" cy="100" r="2" fill="#fff"/></g>
+   <path class="r5" d="M100 100 L100 6 A94 94 0 0 1 166 33 Z" fill="#00d4ff" opacity=".16"/><circle cx="100" cy="100" r="60" fill="#02102a" stroke="#1e90ff" stroke-width="2"/>
+   <g class="lk" style="transform-origin:100px 100px"><path id="shk" d="" /><path d="M100 52C74 54 66 78 68 100L52 146H148L132 100C134 78 126 54 100 52Z" fill="#06210f" stroke="#2bff88" stroke-width="2.5"/><path d="M100 66C84 68 80 84 82 98Q90 116 100 118Q110 116 118 98C120 84 116 68 100 66Z" fill="#000"/><path d="M87 89l10 4-10 3zM113 89l-10 4 10 3z" fill="#2bff88"/><rect x="70" y="120" width="60" height="30" rx="4" fill="#02140a" stroke="#2bff88" stroke-width="2"/><text x="100" y="140" text-anchor="middle" font-family="monospace" font-size="13" fill="#2bff88">&gt;_HACK</text></g>
+  </svg></div>
+ <div class="gl title"><div class="hx"><div class="in"><canvas class="mx" id="mx"></canvas><span class="chip l">root@abd:~#</span><span class="chip r" id="hxc">0xA3F9</span><i class="mini l"></i><i class="mini r"></i><h1><s>Abd</s> <u>Security</u></h1><div class="al">APP LOCK</div><div class="tag">Lock<b>●</b>Protect<b>●</b>Secure</div></div></div></div>
+ <div class="gl act"><div class="hx"><div class="in"><canvas class="mx" id="ecg"></canvas><span class="chip l" id="sc">SHIELD://ON</span><span class="chip r" id="lat">0.02ms</span>
+  <span class="shw"><i class="rg a"></i><i class="rg b"></i><svg class="sh" viewBox="0 0 50 60"><path d="M25 2 4 10v18c0 14 9 26 21 30 12-4 21-16 21-30V10z" fill="url(#g)" stroke="#9fd8ff" stroke-width="2"/><path d="m14 30 8 8 15-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </span><div class="txt"><h2>App Lock is <em id="st">Active</em></h2><p id="sp">Your apps are protected</p></div>
+  <button class="tg" id="tg" aria-label="toggle"></button></div></div></div>
+ <div class="g2" id="tiles">
+  <div class="gl"><button class="hx" data-p="apps"><div class="in"><div class="ic"><div class="gridi"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div>Locked Apps<small id="cnt">Manage your apps</small></div><i>›</i></div></button></div>
+  <div class="gl"><button class="hx" data-p="set"><div class="in"><div class="ic"><div class="gear"></div></div><div>Settings<small>Customize options</small></div><i>›</i></div></button></div>
+  <div class="gl"><button class="hx" data-p="theme"><div class="in"><div class="ic"><span class="em">🎨</span></div><div>Themes<small>Choose style</small></div><i>›</i></div></button></div>
+  <div class="gl"><button class="hx" data-p="notif"><div class="in"><div class="ic"><span class="em bell">🔔</span></div><div>Notifications<small>Manage alerts</small></div><i>›</i></div></button></div>
+  <div class="gl"><button class="hx" data-p="intr"><div class="in"><div class="ic"><span class="em">🕵️</span></div><div>Intruder Selfie<small id="icnt">Capture intruders</small></div><i>›</i></div></button></div>
+  <div class="gl" style="grid-column:1/-1"><button class="hx" data-p="siren"><div class="in"><div class="ic"><span class="em">🚨</span></div><div>Siren Alert<small id="scnt">Apni awaaz aur time chunein</small></div><i>›</i></div></button></div>
+  <div class="gl"><button class="hx" data-p="stat"><div class="in"><div class="ic"><div class="bars"><i></i><i></i><i></i></div></div><div>Usage Stats<small>View statistics</small></div><i>›</i></div></button></div>
+ </div>
+ <div class="ftr">
+  <div><svg viewBox="0 0 50 60"><path d="M25 3 5 11v17c0 13 9 25 20 29 11-4 20-16 20-29V11z" fill="none" stroke="#1e90ff" stroke-width="3"/><path d="m15 30 7 7 13-15" fill="none" stroke="#00d4ff" stroke-width="4" stroke-linecap="round"/></svg>Privacy First</div>
+  <button class="fpb" id="fpb" aria-label="fingerprint"><i class="rg a"></i><i class="rg b"></i><i class="rg c"></i><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="30" cy="30" r="5" stroke-dasharray="20 6"/><circle cx="30" cy="30" r="11" stroke-dasharray="40 9"/><circle cx="30" cy="30" r="17" stroke-dasharray="30 12 20 8"/><circle cx="30" cy="30" r="23" stroke-dasharray="55 10 30 14"/></svg></button>
+  <div><svg viewBox="0 0 40 50"><path d="M11 22v-7a9 9 0 0 1 18 0v7" fill="none" stroke="#4fc3ff" stroke-width="4"/><rect x="5" y="21" width="30" height="24" rx="5" fill="#1e90ff"/></svg><span>Your Security<br>Our Priority</span></div>
+ </div>
+</div>
+<div class="pan" id="pan"><div class="box" id="box"></div></div>
+
+<script>if(window.Android){document.documentElement.classList.add("real");document.documentElement.classList.add("gating")}</script>
+<div id="gate"></div>
+<script>
+let APPS=[["WhatsApp","💬"],["Facebook","📘"],["Instagram","📸"],["Gallery","🖼"],["Camera","📷"],["YouTube","▶️"],["Chrome","🌐"],["Messages","✉️"],["Gmail","📧"],["Play Store","🛍"],["Phone","📞"],["Settings","🔧"]];
+const THEMES=[["#1e90ff","#00d4ff"],["#00e08a","#7dffcf"],["#a855ff","#e0b3ff"],["#ff3d6e","#ff9db6"],["#ffb300","#ffe08a"]];
+let S={on:true,pin:null,fp:true,intr:true,relock:true,rand:false,notif:true,th:0,locked:{WhatsApp:true,Gallery:true}};
+try{const r=localStorage.getItem("abds");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const sv=()=>{try{localStorage.setItem("abds",JSON.stringify(S))}catch(e){}};
+const $=i=>document.getElementById(i);
+const A=window.Android,REAL=!!A;
+const LK=new URLSearchParams(location.search).get("lock");
+function permOk(){return A.hasUsage()&&A.hasOverlay()}
+if(REAL){APPS=[];S.on=A.isOn();S.locked={};try{JSON.parse(A.getLocked()).forEach(p=>S.locked[p]=true)}catch(e){}S.pin=A.hasPin()?"set":null;["fp","relock","intr","notif"].forEach(k=>{S[k]=A.getPref(k,!!S[k])})}
+function theme(){const t=THEMES[S.th];document.documentElement.style.setProperty("--b",t[0]);document.documentElement.style.setProperty("--b2",t[1])}
+function head(){if(REAL){try{const n=A.intruderCount();$("icnt").textContent=n?n+" captured":"Capture intruders"}catch(e){}}$("cnt").textContent=Object.values(S.locked).filter(Boolean).length+" apps locked";$("shk").style.transform=S.on?"":"translateY(-12px) rotate(-38deg)";document.querySelector(".ring").classList.toggle("off",!S.on);$("st").textContent=S.on?"Active":"Inactive";$("sp").textContent=S.on?(REAL&&!permOk()?"⚠ Permission needed – open Locked Apps":"Your apps are protected"):"Your apps are NOT protected";$("tg").classList.toggle("off",!S.on)}
+function flip(){S.on=!S.on;if(REAL)A.setOn(S.on);sv();head();const r=document.querySelector(".ring");r.classList.remove("zap");void r.offsetWidth;r.classList.add("zap");if(navigator.vibrate)navigator.vibrate(40);toast(S.on?"App Lock activated 🔒":"App Lock deactivated")}
+$("tg").onclick=flip;
+const rg=document.querySelector(".ring");rg.onclick=flip;
+addEventListener("pointermove",e=>{const b=rg.getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/innerWidth,y=(e.clientY-b.top-b.height/2)/innerHeight;rg.style.transform=`perspective(600px) rotateY(${x*45}deg) rotateX(${-y*35}deg)`});
+addEventListener("pointerup",()=>{rg.style.transform=""});
+theme();head();
+
+/* panels */
+const pan=$("pan"),box=$("box");
+const tgl=(k,l,s)=>`<div class="row"><div class="n">${l}<small>${s}</small></div><button class="tg ${S[k]?"":"off"}" data-k="${k}"></button></div>`;
+function open(html){box.innerHTML=html;pan.classList.add("show");pan.scrollTop=0;try{if(location.hash!="#panel")history.pushState(null,"","#panel")}catch(e){}}
+function hide(){pan.classList.remove("show")}
+function closeP(){hide();try{if(location.hash=="#panel")history.back()}catch(e){}}
+addEventListener("popstate",hide);
+addEventListener("keydown",e=>{if(e.key=="Escape")closeP()});
+const tt=document.createElement("div");tt.id="toast";document.body.appendChild(tt);
+function toast(m){tt.textContent=m;tt.classList.add("show");clearTimeout(tt._t);tt._t=setTimeout(()=>tt.classList.remove("show"),1600)}
+function hd(t){return `<h3><button class="back" onclick="closeP()">‹</button>${t}</h3>`}
+const P={
+ apps(){const bt=REAL&&permOk()&&A.hasBattery&&!A.hasBattery()?`<div class="row" style="flex-wrap:wrap"><div class="n">🔋 Background protection<small>Restart ke baad lock chalta rahe is liye ye 2 cheezein ON karein</small></div><button class="btn2" onclick="A.openBattery()">1. Battery: Unrestricted</button><button class="btn2" onclick="A.openAutostart()">2. Autostart ON karein</button></div>`:"";const pm=REAL&&!permOk()?`<div class="row" style="flex-wrap:wrap"><div class="n">⚠ Permissions needed<small>Lock ke liye ye zaroori hain</small></div>${A.hasUsage()?"":`<button class="btn2" onclick="A.openUsage()">1. Usage Access dein</button>`}${A.hasOverlay()?"":`<button class="btn2" onclick="A.openOverlay()">2. Display over other apps dein</button>`}</div>`:"";
+  const rows=APPS.length?APPS.map((a,i)=>{const id=a[2]||a[0],L=S.locked[id];return `<div class="row" style="animation-delay:${Math.min(i,12)*.04}s"><div class="ai">${a[1]}</div><div class="n">${a[0]}<small>${L?"🔒 Locked":"Unlocked"}</small></div><button class="tg ${L?"":"off"}" data-a="${id}"></button></div>`}).join(""):`<div class="row"><div class="n">Loading apps...</div></div>`;
+  open(hd("Locked Apps")+pm+bt+`<div class="bt"><button data-all="1">Lock All</button><button data-all="0">Unlock All</button></div>`+rows)},
+ set(){open(hd("Settings")+`<button class="hx gl" style="margin-bottom:12px;height:56px" onclick="pinSet()"><div class="in" style="justify-content:center;font-weight:700">Change Password</div></button>`+tgl("fp","Fingerprint Unlock","Unlock with fingerprint")+tgl("relock","Auto Re-Lock","Lock again when screen turns off")+tgl("intr","Intruder Selfie","Photo on wrong passcode"))},
+ theme(){open(hd("Themes")+`<div class="sw">${THEMES.map((t,i)=>`<b data-t="${i}" class="${i==S.th?"on":""}" style="background:linear-gradient(135deg,${t[0]},${t[1]});color:${t[0]}"></b>`).join("")}</div>`)},
+ notif(){open(hd("Notifications")+tgl("notif","Hide Notifications","Coming soon")+tgl("intr","Intruder Alerts","Coming soon"))},
+ siren(){const nm=REAL?A.sirenName():"",sec=REAL?A.sirenSecs():30,D=[[2,"2 sec"],[3,"3 sec"],[10,"10 sec"],[30,"30 sec"],[60,"1 min"],[120,"2 min"],[300,"5 min"],[600,"10 min"]];
+  open(hd("Siren Alert")+`<div class="row"><div class="n">🔊 Current siren sound<small>${nm?esc(nm):"Default siren (built-in)"}</small></div></div><button class="btn2" data-sir="pick">📂 Phone se audio file chunein</button><div class="bt"><button data-sir="test">▶ Test (5 sec)</button><button data-sir="stop">■ Stop</button></div>${nm?`<button class="btn2" data-sir="reset">↺ Default siren par wapas</button>`:""}<div class="row" style="margin-top:14px"><div class="n">⏱ Siren kitni der bajay<small>3 galat password ke baad (abhi: ${sec>=60?sec/60+" min":sec+" sec"})</small></div></div><div class="bt" style="flex-wrap:wrap">${D.map(d=>`<button data-sir="d${d[0]}" class="${d[0]==sec?"on":""}">${d[1]}</button>`).join("")}</div>`)},
+ intr(){let h="";if(REAL){try{JSON.parse(A.getIntruders()).forEach(o=>{h+=`<div class="row" style="align-items:flex-start"><img src="data:image/jpeg;base64,${o.i}" style="width:84px;height:112px;object-fit:cover;border-radius:10px;border:1px solid var(--b)"><div class="n">📅 ${o.d}<br>🕒 ${o.tm}<small>Wrong passcode attempt</small><button class="btn2" data-del="${o.id}" style="margin-top:8px">🗑 Delete</button></div></div>`})}catch(e){}}
+  const cam=REAL&&!A.hasCam()?`<div class="row" style="flex-wrap:wrap"><div class="n">⚠ Camera permission needed<small>Selfie ke liye zaroori hai</small></div><button class="btn2" onclick="A.askCam()">Allow camera</button></div>`:"";
+  open(hd("Intruder Selfie")+cam+tgl("intr","Capture Intruders","Front camera photo after wrong passcode")+(h?`<div class="bt"><button data-clr="1">Delete all photos</button></div>`+h:`<div class="row"><div class="n">No intruders yet<small>Photos will appear here</small></div><span style="font-size:30px">🕵️</span></div>`))},
+ stat(){open(hd("Usage Stats")+`<div class="bigbars">${[60,85,40,95,70,50,80].map((h,i)=>`<div style="height:${h}%;animation-delay:${i*.1}s"></div>`).join("")}</div><div class="row" style="margin-top:14px"><div class="n">Locked apps<small>Currently protected</small></div><b style="font-size:26px;color:var(--b2)">${Object.values(S.locked).filter(Boolean).length}</b></div>`)}
+};
+$("tiles").onclick=e=>{const b=e.target.closest("[data-p]");if(b)P[b.dataset.p]()};
+pan.onclick=e=>{const t=e.target.closest("[data-k],[data-a],[data-t],[data-all],[data-clr],[data-del],[data-sir]");if(!t)return;
+ if(t.dataset.clr){A.clearIntruders();P.intr();head();toast("Photos deleted");return}
+ if(t.dataset.sir){const a=t.dataset.sir;
+  if(a=="pick"){if(REAL)A.pickSiren();else toast("Sirf phone par")}
+  else if(a=="test"){if(REAL)A.siren(5000)}
+  else if(a=="stop"){if(REAL)A.siren(0)}
+  else if(a=="reset"){if(REAL){A.resetSiren();toast("Default siren set")}P.siren()}
+  else if(a[0]=="d"){if(REAL){A.setSirenSecs(+a.slice(1));toast("Time save ✔")}P.siren()}
+  return}
+ if(t.dataset.del){A.deleteIntruder(t.dataset.del);P.intr();head();toast("Photo deleted");return}
+ if(t.dataset.all){const v=t.dataset.all=="1";APPS.forEach(a=>{const id=a[2]||a[0];S.locked[id]=v;if(REAL)A.setLocked(id,v)});sv();P.apps();head();toast(v?"All apps locked 🔒":"All apps unlocked");return}
+ if(t.dataset.k){S[t.dataset.k]=!S[t.dataset.k];if(REAL)A.setPref(t.dataset.k,S[t.dataset.k]);t.classList.toggle("off",!S[t.dataset.k])}
+ else if(t.dataset.a){const n=t.dataset.a;S.locked[n]=!S.locked[n];if(REAL)A.setLocked(n,S.locked[n]);const nm=(APPS.find(x=>(x[2]||x[0])==n)||[n])[0];t.classList.toggle("off",!S.locked[n]);t.parentNode.querySelector("small").textContent=S.locked[n]?"🔒 Locked":"Unlocked";toast(nm+(S.locked[n]?" locked 🔒":" unlocked"))}
+ else{S.th=+t.dataset.t;theme();P.theme()}setTimeout(head)
+ sv()};
+$("inf").onclick=()=>open(hd("About")+`<div class="row" style="justify-content:center;text-align:center"><div class="n"><b style="font-size:24px;color:var(--b2)">ABD STUDIO</b><small>Abd Security – App Lock v1.0<br>Lock • Protect • Secure</small></div></div>`);
+
+/* fingerprint scan */
+$("fpb").onclick=()=>{if(REAL){window.onFinger=ok=>{toast("✔ Fingerprint verified");A.stopFinger()};window.onFingerState=st=>{if(st=="fail")toast("Fingerprint not recognised");else if(st=="none")toast("Fingerprint not available");else if(st=="lock")toast("Fingerprint locked, try later")};toast("Sensor ko chhuein...");A.askFinger();setTimeout(()=>A.stopFinger(),8000);return}
+ open(`<div class="scan"><h3 style="justify-content:center">Scanning...</h3><div class="fpl"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="30" cy="30" r="5" stroke-dasharray="20 6"/><circle cx="30" cy="30" r="11" stroke-dasharray="40 9"/><circle cx="30" cy="30" r="17" stroke-dasharray="30 12 20 8"/><circle cx="30" cy="30" r="23" stroke-dasharray="55 10 30 14"/></svg></div><p id="sm" style="color:var(--d)">Place your finger</p></div>`);
+ setTimeout(()=>{const m=$("sm");if(m){m.textContent="✔ Verified";m.style.color="var(--b2)"}},1500);
+ setTimeout(closeP,2300)};
+
+/* password */
+let buf="",first="";
+window.pinSet=function(){gate("NEW PASSCODE",()=>toast("Passcode saved ✔"),true,true)};
+function pinUI(t){let k=["1","2","3","4","5","6","7","8","9","","0","⌫"];
+ open(hd("Password")+`<p style="text-align:center;color:var(--b2)">${t}</p><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<buf.length?"f":""}"></i>`).join("")}</div><div class="pin">${k.map(x=>x?`<button data-n="${x}">${x}</button>`:"<span></span>").join("")}</div>`);
+ box.querySelector(".pin").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;const n=b.dataset.n;
+  if(n=="⌫")buf=buf.slice(0,-1);else if(buf.length<4)buf+=n;
+  if(buf.length<4)return pinUI(t);
+  if(!first){first=buf;buf="";return pinUI("Enter again")}
+  if(first==buf){if(REAL){A.setPin(buf);S.pin="set"}else S.pin=buf;sv();toast("Password saved ✔");closeP()}else{first="";buf="";pinUI("Not matching, try again")}}}
+
+const idle=()=>document.hidden||document.documentElement.classList.contains("gating");
+/* hacker terminal */
+const hx=n=>Array.from({length:n},()=>"0123456789ABCDEF"[Math.random()*16|0]).join("");
+function lines(){return S.on?["scanning threats... 0 found","firewall: ACTIVE","intruder shield: ON","key: "+hx(4)+"-"+hx(4)+"-"+hx(4),"packets: "+(Math.random()*900+100|0)+" blocked","system: SECURE"]:["WARNING: shield OFFLINE","apps exposed!","tap the lock to protect"]}
+let li=0,ci=0;
+(function type(){const t=$("t2"),L=lines();if(li>=L.length)li=0;const s=L[li];t.classList.toggle("bad",!S.on);
+ if(ci<=s.length){t.textContent="> "+s.slice(0,ci)+"▌";ci++;return setTimeout(type,55)}
+ t.textContent="> "+s;ci=0;li++;setTimeout(type,1400)})();
+/* banner matrix */
+(function(){const c=$("mx"),x=c.getContext("2d");let w,h,cols,dr;
+ function sz(){const r=c.parentNode.getBoundingClientRect();w=c.width=r.width;h=c.height=r.height;cols=Math.ceil(w/12);dr=Array.from({length:cols},()=>Math.random()*h/12)}
+ sz();addEventListener("resize",sz);
+ setInterval(()=>{if(idle())return;x.fillStyle="rgba(0,0,0,.16)";x.fillRect(0,0,w,h);x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--b2");x.font="12px monospace";
+  for(let i=0;i<cols;i++){x.fillText("01ABCDEF"[Math.random()*8|0],i*12,dr[i]*12);if(dr[i]*12>h&&Math.random()>.94)dr[i]=0;dr[i]++}},70)})();
+setInterval(()=>{if(idle())return;$("hxc").textContent="0x"+hx(4)},500);
+/* shield ECG */
+(function(){const c=$("ecg"),x=c.getContext("2d");let w,h,ys=[],t=0;
+ function sz(){const r=c.parentNode.getBoundingClientRect();w=c.width=r.width;h=c.height=r.height;ys=Array(Math.ceil(w/2)).fill(0)}
+ sz();addEventListener("resize",sz);
+ const sp=[0,-.15,.1,-.9,1,-.4,.1,0,.2,.35,.2,0];
+ setInterval(()=>{if(idle())return;t++;const k=t%48;ys.shift();ys.push((k<sp.length?sp[k]:0)+(Math.random()-.5)*.06);
+  x.clearRect(0,0,w,h);x.strokeStyle=S.on?getComputedStyle(document.documentElement).getPropertyValue("--b2"):"#ff3d6e";x.lineWidth=1.5;x.beginPath();
+  ys.forEach((v,i)=>{const px=i*2,py=h*.78-v*h*.2;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()},45)})();
+setInterval(()=>{if(idle())return;$("lat").textContent="lat "+(Math.random()*.09+.01).toFixed(2)+"ms";$("sc").textContent="SHIELD://"+(S.on?"ON":"OFF")},500);
+/* ring side panels */
+setInterval(()=>{if(idle())return;["b1","b2","b3"].forEach(i=>$(i).style.width=(S.on?15+Math.random()*80:5)+"%");$("bin").textContent="0x"+hx(3)+" "+Array.from({length:6},()=>Math.random()<.5?0:1).join("");$("thr").textContent=S.on?"THREAT:LOW":"THREAT:HIGH";$("thr").style.color=S.on?"":"#ff5b6e";$("tg2").textContent="SCAN "+(Math.random()*99|0)+"%"},700);
+/* particles */
+const cv=$("bg"),cx=cv.getContext("2d");let W,H,ps=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener("resize",rs);
+for(let i=0;i<45;i++)ps.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.6,v:Math.random()*.6+.2});
+(function f(){if(idle()){requestAnimationFrame(f);return}cx.clearRect(0,0,W,H);const c=getComputedStyle(document.documentElement).getPropertyValue("--b2");
+ cx.fillStyle=c;ps.forEach(p=>{p.y-=p.v;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}cx.globalAlpha=.6;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()});requestAnimationFrame(f)})();
+/* real-app gate */
+const gt=$("gate");
+const WEAK=["123456","1234567","12345678","password","qwerty","abcdef","111111","000000","admin123","letmein"];
+const bits=p=>{let c=0;if(/[a-z]/.test(p))c+=26;if(/[A-Z]/.test(p))c+=26;if(/\d/.test(p))c+=10;if(/[^a-zA-Z0-9]/.test(p))c+=32;return Math.round(p.length*Math.log2(c||1))};
+const weak=p=>p.length<6?"Kam az kam 6 characters chahiye":/^\d+$/.test(p)?"Sirf number allowed nahi":(WEAK.includes(p.toLowerCase())||/^(.)\1+$/.test(p))?"Ye password bohat aam hai":"";
+const chk=p=>REAL?A.checkPin(p):p===S.pin;
+const sav=p=>{if(REAL){A.setPin(p);S.pin="set"}else S.pin=p;sv()};
+const esc=x=>x.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const row=x=>x.split(" ");
+const KB={
+ l:[row("( ) \" ' _ - = / : ;"),row("q w e r t y u i o p"),row("a s d f g h j k l"),row("⇧ z x c v b n m ⌫"),row("?123 , SPACE . ↵")],
+ u:[row("( ) \" ' _ - = / : ;"),row("Q W E R T Y U I O P"),row("A S D F G H J K L"),row("⇧ Z X C V B N M ⌫"),row("?123 , SPACE . ↵")],
+ s:[row("~ ` | ^ { } [ ] < >"),row("1 2 3 4 5 6 7 8 9 0"),row("@ # $ % & * - + ( )"),row("\\ ! \" ' : ; / ? ⌫"),row("ABC , SPACE . ↵")]
+};
+const SP={"⇧":1.4,"⌫":1.4,"?123":1.6,"ABC":1.6,"↵":1.6,"SPACE":4};
+const POOL=[()=>"> port scan 22,80,443 .... closed",()=>"> checksum 0x"+hx(4)+" ........ OK",()=>"> firewall: "+(100+Math.random()*900|0)+" packets blocked",()=>"> kernel integrity ........ OK",()=>"> heartbeat ♥ "+((Math.random()*9|0)+1)+"ms",()=>"> decrypt vault 0x"+hx(6),()=>"> tamper sensor: clean",()=>"> enclave sync ........... OK",()=>"> memory scrub 0x"+hx(3)+" done",()=>"> watchdog: no threats"];
+const FPSVG=`<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="30" cy="30" r="5" stroke-dasharray="20 6"/><circle cx="30" cy="30" r="11" stroke-dasharray="40 9"/><circle cx="30" cy="30" r="17" stroke-dasharray="30 12 20 8"/><circle cx="30" cy="30" r="23" stroke-dasharray="55 10 30 14"/></svg>`;
+let GIV=[];
+function gstop(){GIV.forEach(clearInterval);GIV=[]}
+function gate(title,okFn,setup,cancel){
+ gstop();
+ let v="",f="",ly="l",cap=false,lastSh=0,lastT=0,sh=false,fails=0,until=0,tm=null,at=null,mk=null,rp=null,rt=null;
+ const fpOn=REAL&&S.fp&&!setup&&A.hasPin();
+ const fpUi=fpOn||(!REAL&&!setup);
+ const camOn=REAL&&S.intr;
+ const TK=Array.from({length:16},()=>"0x"+hx(8)).join("  ")+"  ";
+ gt.innerHTML=`<div class="gk"><div class="gh"><span><i class="hr"></i>ABD SECURITY</span><span>${setup?"CREATE PASSCODE":"ACCESS CONTROL"}</span><i class="led"></i></div>
+ <div class="tk"><span>${TK}${TK}</span></div>
+ <div class="gt"><span>TARGET ▸ <b>${esc(title)}</b></span><span id="gclk"></span></div>
+ <div class="gl2"><canvas id="gmx"></canvas><div class="lg" id="glog"></div></div>
+ <div class="eg"><canvas id="gec"></canvas><div class="warn">⚠ INTRUSION DETECTED ⚠</div></div>
+ <div class="gi" id="gin"><span>root@abd:~$</span><b id="gv"></b><i class="cur">▌</i><button id="geye">👁</button></div>
+ <div class="gs"><span id="gmsg"></span><span id="gst"></span></div>
+ <div class="hk"><div class="rd"><b></b><b></b><b></b></div><div class="br">${"<i></i>".repeat(9)}</div><div class="st" id="hks"></div></div>
+ ${setup?`<div class="mt"><i id="gmt"></i></div>`:""}
+ <div class="kb" id="kb"></div>
+ <div class="gf">${fpUi?`<div class="fz" id="gfz">${FPSVG}<span id="gft">TOUCH SENSOR TO UNLOCK</span></div>`:""}${cancel?`<button id="gcx">✕ CANCEL</button>`:""}</div></div>`;
+ gt.classList.remove("alarm");gt.classList.add("show");
+ const g=id=>$(id);
+ const iv=(fn,t)=>GIV.push(setInterval(()=>{if(!document.hidden)fn()},t));
+ const say=(m,bad)=>{g("gmsg").textContent=m;g("gmsg").className=bad?"e":"";g("gin").classList.toggle("bad",!!bad)};
+ const log=(t,c)=>{const l=$("glog");if(!l)return;const d=document.createElement("div");d.textContent=t;if(c)d.className=c;l.appendChild(d);while(l.children.length>7)l.removeChild(l.firstChild)};
+ const draw=()=>{g("kb").innerHTML=KB[ly].map(r=>`<div class="kr">${r.map(k=>`<button data-c="${esc(k)}" class="${SP[k]&&k!="SPACE"?"sp":""}${k=="⇧"&&ly=="u"?" on":""}" style="flex:${SP[k]||1}">${k=="SPACE"?"space":k=="⇧"&&cap?"⇪":esc(k)}</button>`).join("")}</div>`).join("")};
+ const upd=()=>{const rec=v&&Date.now()-lastT<800;g("gv").textContent=(sh?v:"•".repeat(Math.max(0,v.length-(rec?1:0)))+(rec?v.slice(-1):"")).slice(-24);
+  if(setup){const b=bits(v);g("gmt").style.width=Math.min(100,b*100/70)+"%";g("gst").textContent="ENTROPY "+b+" bits"}
+  else g("gst").textContent="AES-256 • CAM:"+(camOn?"ARMED":"OFF")+" • FP:"+(fpUi?"READY":"OFF")};
+ const done=()=>{if(REAL)A.siren(0);if(tm)clearInterval(tm);clearTimeout(at);gstop();gt.classList.remove("show","alarm");document.documentElement.classList.remove("gating");okFn&&okFn()};
+ const alarm=(ms,full)=>{gt.classList.add("alarm");if(full)["⚠ UNAUTHORIZED ACCESS ATTEMPT","⚠ INTRUSION LOGGED  ID 0x"+hx(8),"⚠ CAMERA: CAPTURING INTRUDER","⚠ TRACE ROUTE STARTED ....","⚠ OWNER ALERT BROADCAST","⚠ 3 FAILS = SIREN + LOCKDOWN"].forEach((t,i)=>setTimeout(()=>log(t,"bad"),i*200));
+  clearTimeout(at);at=setTimeout(()=>{if(Date.now()>=until)gt.classList.remove("alarm")},ms)};
+ const enter=()=>{if(Date.now()<until||!v)return;
+  if(setup){
+   if(!f){const w=weak(v);if(w){say(w,1);return}f=v;v="";log("> confirm passcode","ok");say("Dobara likhein (confirm)");return upd()}
+   if(f!==v){f="";v="";log("> mismatch","bad");say("Match nahi hua – dobara likhein",1);return upd()}
+   sav(v);return done()}
+  if(chk(v)){log("> ACCESS GRANTED","ok");return done()}
+  fails++;v="";upd();say("ACCESS DENIED",1);log("> ACCESS DENIED #"+fails,"bad");
+  if(REAL&&S.intr)A.intruder();
+  if(navigator.vibrate)navigator.vibrate([200,80,200,80,400]);
+  if(fails>=3){if(REAL)A.siren(-1);until=Date.now()+10000;if(tm)clearInterval(tm);tm=setInterval(()=>{const s=Math.ceil((until-Date.now())/1000);if(s<=0){clearInterval(tm);say("");log("> retry allowed","ok");gt.classList.remove("alarm")}else say("SYSTEM LOCKDOWN "+s+"s",1)},400)}
+  alarm(fails>=3?10000:2800,true)};
+ const press=c=>{
+  if(c=="⇧"){const n=Date.now();if(cap){cap=false;ly="l"}else if(ly=="u"&&n-lastSh<350){cap=true}else ly=ly=="l"?"u":"l";lastSh=n;return draw()}
+  if(c=="?123"){ly="s";return draw()}
+  if(c=="ABC"){ly="l";return draw()}
+  if(c=="⌫"){v=v.slice(0,-1);return upd()}
+  if(c=="↵")return enter();
+  if(Date.now()<until)return;
+  say("");v+=(c=="SPACE"?" ":c);lastT=Date.now();
+  if(ly=="u"&&!cap){ly="l";draw()}
+  upd();clearTimeout(mk);mk=setTimeout(upd,820)};
+ const kb=g("kb"),rel=()=>{clearTimeout(rt);clearInterval(rp)};
+ kb.onpointerdown=e=>{const b=e.target.closest("[data-c]");if(!b)return;e.preventDefault();const c=b.dataset.c;
+  if(navigator.vibrate)navigator.vibrate(6);press(c);
+  if(c=="⌫"){rt=setTimeout(()=>{rp=setInterval(()=>press("⌫"),55)},380)}};
+ kb.onpointerup=rel;kb.onpointercancel=rel;kb.onpointerleave=rel;kb.oncontextmenu=e=>e.preventDefault();
+ g("geye").onclick=()=>{sh=!sh;upd()};
+ const cx=$("gcx");if(cx)cx.onclick=()=>{gstop();gt.classList.remove("show");document.documentElement.classList.remove("gating");if(REAL)A.stopFinger()};
+ const fz=$("gfz");
+ if(fz)fz.onclick=()=>{if(REAL)A.askFinger();else setTimeout(()=>{$("gft").textContent="FINGERPRINT VERIFIED";fz.classList.add("ok");setTimeout(done,350)},900)};
+ window.onFinger=ok=>{if(!gt.classList.contains("show")||!fpOn)return;if(ok){const z=$("gfz");if(z)z.classList.add("ok");$("gft").textContent="FINGERPRINT VERIFIED";log("> fingerprint OK","ok");setTimeout(done,300)}};
+ window.onFingerState=st=>{const t=$("gft");if(!t)return;
+  if(st=="listen")t.textContent="TOUCH SENSOR TO UNLOCK";
+  else if(st=="fail"){t.textContent="FINGERPRINT NOT RECOGNISED";log("> fingerprint mismatch","bad");alarm(1400,false)}
+  else if(st=="lock")t.textContent="SENSOR LOCKED – USE PASSCODE";
+  else t.textContent="FINGERPRINT N/A – USE PASSCODE"};
+ window.onGateResume=()=>{if(fpOn&&gt.classList.contains("show"))A.askFinger()};
+ /* life: terminal stream, matrix, ecg, clock */
+ const mc=$("gmx"),mx=mc.getContext("2d");let mw,mh,mcols,md;
+ const msz=()=>{const r=mc.parentNode.getBoundingClientRect();mw=mc.width=r.width;mh=mc.height=r.height;mcols=Math.ceil(mw/10);md=Array.from({length:mcols},()=>Math.random()*mh/10)};msz();
+ iv(()=>{mx.fillStyle="rgba(0,0,0,.2)";mx.fillRect(0,0,mw,mh);mx.fillStyle=getComputedStyle(gt).getPropertyValue("--b2");mx.font="10px monospace";for(let i=0;i<mcols;i++){mx.fillText("01ABCDEF"[Math.random()*8|0],i*10,md[i]*10);if(md[i]*10>mh&&Math.random()>.93)md[i]=0;md[i]++}},80);
+ const ec=$("gec"),ex=ec.getContext("2d");let ew,eh,ys=[],et=0;
+ const esz=()=>{const r=ec.getBoundingClientRect();ew=ec.width=r.width;eh=ec.height=r.height;ys=Array(Math.ceil(ew/2)).fill(0)};esz();
+ const SPK=[0,-.15,.1,-.9,1,-.4,.1,0,.2,.35,.2,0];
+ iv(()=>{et++;const per=gt.classList.contains("alarm")?20:48,k=et%per;ys.shift();ys.push((k<SPK.length?SPK[k]:0)+(Math.random()-.5)*.06);ex.clearRect(0,0,ew,eh);ex.strokeStyle=getComputedStyle(gt).getPropertyValue("--b2");ex.lineWidth=1.5;ex.beginPath();ys.forEach((y,i)=>{const py=eh*.5-y*eh*.4;i?ex.lineTo(i*2,py):ex.moveTo(0,py)});ex.stroke()},40);
+ iv(()=>{if(!$("glog"))return;const al=gt.classList.contains("alarm");log(al?"⚠ trace 0x"+hx(8)+" .... "+(Math.random()*99|0)+"%":POOL[Math.random()*POOL.length|0](),al?"bad":"")},700);
+ let up0=Date.now();const hks=()=>{const e=$("hks");if(!e)return;const u=((Date.now()-up0)/1000)|0,al=gt.classList.contains("alarm");e.textContent="CPU  "+(al?(70+Math.random()*28|0):(4+Math.random()*14|0))+"%\nMEM  "+(38+Math.random()*6|0)+"%\nNET  0x"+hx(3)+"\nTHR  "+(al?"1 !":"0")+"\nUP   00:"+String(u/60|0).padStart(2,"0")+":"+String(u%60).padStart(2,"0")};hks();iv(hks,900);
+ iv(()=>{const c=$("gclk");if(c)c.textContent=new Date().toTimeString().slice(0,8)},1000);
+ $("gclk").textContent=new Date().toTimeString().slice(0,8);
+ (setup?["> vault init............ [OK]","> create NEW passcode","> use a phrase / code, e.g. print(\"...\")","> min 6 chars, not only digits"]:["> secure channel........ [OK]","> AES-256 handshake...... [OK]","> target locked: "+title,"> enter passcode and press ↵"]).forEach((t,i)=>setTimeout(()=>log(t,i<2?"ok":""),i*160));
+ draw();upd();
+ if(fpOn)setTimeout(()=>{if(!window.__hid)A.askFinger()},400)}
+if(REAL){
+ const refresh=()=>{if(pan.classList.contains("show")&&box.querySelector("[data-a]"))P.apps()};
+ window.onApps=arr=>{APPS=arr.map(o=>[o.n,`<img src="data:image/png;base64,${o.i}" width="34" height="34" style="border-radius:8px">`,o.p]);refresh()};
+ window.onSirenPicked=(ok,name)=>{toast(ok?"Siren set ✔ "+name:"Ye audio file chal nahi saki");if(pan.classList.contains("show"))P.siren()};
+ window.onResume=()=>{window.__hid=false;head();refresh();window.onGateResume&&window.onGateResume()};
+ window.onLeave=()=>{if(LK||!S.relock||!A.hasPin()||gt.classList.contains("show"))return;window.__hid=true;document.documentElement.classList.add("gating");gate("ABD SECURITY",()=>{if(!permOk())P.apps()})};
+ A.loadApps();
+ if(LK){gate(A.appName(LK),()=>A.unlocked(LK))}
+ else if(!A.hasPin()){gate("ABD SECURITY",()=>{toast("Passcode saved ✔");head();if(!permOk())P.apps()},true)}
+ else{gate("ABD SECURITY",()=>{if(!permOk())P.apps()})}
+}
+</script>
+</body>
+</html>
